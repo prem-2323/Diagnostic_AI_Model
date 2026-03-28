@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diabetes Predictor Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --secondary: #ec4899;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #1e1b4b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: #fff;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        /* Glassmorphism Card */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: floatIn 1s ease-out forwards;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 35px 60px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        @keyframes floatIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #a5b4fc, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        h1::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: -10px;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .card:hover h1::after {
+            width: 100px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        .input-group label {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 15px;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+
+        /* Floating label effect */
+        .input-group input:focus ~ label,
+        .input-group input:valid ~ label,
+        .input-group input:not(:placeholder-shown) ~ label {
+            top: -10px;
+            left: 10px;
+            font-size: 12px;
+            background: #1e1b4b; /* dark match */
+            padding: 0 5px;
+            color: var(--primary);
+            border-radius: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.5);
+        }
+
+        button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: all 0.5s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(99, 102, 241, 0.6);
+        }
+
+        button:hover::before {
+            left: 100%;
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        #result {
+            margin-top: 25px;
+            padding: 0;
+            font-size: 18px;
+            font-weight: 600;
+            text-align: center;
+            border-radius: 12px;
+            opacity: 0;
+            max-height: 0;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        #result.show {
+            opacity: 1;
+            padding: 15px;
+            max-height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        #result.error {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            animation: shake 0.5s ease-in-out;
+        }
+
+        #result.positive {
+            color: #fca5a5;
+            background: rgba(239, 68, 68, 0.1);
+            border-color: rgba(239, 68, 68, 0.3);
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
+        }
+
+        #result.negative {
+            color: #86efac;
+            background: rgba(34, 197, 94, 0.1);
+            border-color: rgba(34, 197, 94, 0.3);
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+        }
+
+        /* Decorative background elements */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            animation: float 10s infinite;
+        }
+
+        .circle-1 {
+            width: 300px;
+            height: 300px;
+            background: rgba(99, 102, 241, 0.4);
+            top: -100px;
+            left: -100px;
+        }
+
+        .circle-2 {
+            width: 250px;
+            height: 250px;
+            background: rgba(236, 72, 153, 0.3);
+            bottom: -50px;
+            right: -50px;
+            animation-delay: -5s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+
+        /* Loader */
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .grid { grid-template-columns: 1fr; }
+            .card { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="circle circle-1"></div>
+    <div class="circle circle-2"></div>
+
+    <div class="container">
+        <div class="card">
+            <h1>Diagnostic AI</h1>
+            
+            <div class="grid">
+                <div class="input-group">
+                    <input type="number" id="pregnancies" placeholder=" " required step="any">
+                    <label>Pregnancies</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="glucose" placeholder=" " required step="any">
+                    <label>Glucose</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="blood_pressure" placeholder=" " required step="any">
+                    <label>Blood Pressure</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="skin_thickness" placeholder=" " required step="any">
+                    <label>Skin Thickness</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="insulin" placeholder=" " required step="any">
+                    <label>Insulin</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="bmi" placeholder=" " step="0.1" required step="any">
+                    <label>BMI</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="diabetes_pedigree" placeholder=" " step="0.01" required step="any">
+                    <label>Pedigree</label>
+                </div>
+                <div class="input-group">
+                    <input type="number" id="age" placeholder=" " required step="any">
+                    <label>Age</label>
+                </div>
+            </div>
+
+            <button onclick="predict()" id="predictBtn">
+                <span id="btnText">Analyze Patient Data</span>
+                <div id="btnLoader" class="loader"></div>
+            </button>
+
+            <div id="result"></div>
+        </div>
+    </div>
+
+    <script>
+    async function predict() {
+        // UI Elements
+        const btnText = document.getElementById("btnText");
+        const btnLoader = document.getElementById("btnLoader");
+        const predictBtn = document.getElementById("predictBtn");
+        const resultDiv = document.getElementById("result");
+
+        // Start loading animation
+        btnText.style.display = "none";
+        btnLoader.style.display = "block";
+        predictBtn.style.pointerEvents = "none";
+        predictBtn.style.opacity = "0.8";
+
+        // Hide previous result
+        resultDiv.className = "";
+        
+        // Ensure minimal animation delay for UI effect
+        await new Promise(r => setTimeout(r, 800));
+
+        const data = {
+            pregnancies: Number(document.getElementById("pregnancies").value),
+            glucose: Number(document.getElementById("glucose").value),
+            blood_pressure: Number(document.getElementById("blood_pressure").value),
+            skin_thickness: Number(document.getElementById("skin_thickness").value),
+            insulin: Number(document.getElementById("insulin").value),
+            bmi: Number(document.getElementById("bmi").value),
+            diabetes_pedigree: Number(document.getElementById("diabetes_pedigree").value),
+            age: Number(document.getElementById("age").value)
+        };
+
+        try {
+            const response = await fetch("/predict", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (!response.ok) {
+                throw new Error("Prediction request failed");
+            }
+
+            const result = await response.json();
+
+            // Handle string or object result based on the API response structure
+            let predictionValue = result.prediction !== undefined ? result.prediction : result;
+            let predictionText = predictionValue.toString().toLowerCase();
+            let isPositive = predictionText.includes("yes") || predictionText.includes("positive") || predictionText === "1" || predictionText.includes("diabetic");
+            
+            resultDiv.innerHTML = isPositive 
+                ? "⚠️ Positive Risk Detected" 
+                : "✅ Negative Risk Identified";
+            
+            resultDiv.className = `show ${isPositive ? 'positive' : 'negative'}`;
+
+        } catch (error) {
+            resultDiv.innerHTML = "❌ Error connecting to API";
+            resultDiv.className = "show error";
+        } finally {
+            // Restore button state
+            btnText.style.display = "block";
+            btnLoader.style.display = "none";
+            predictBtn.style.pointerEvents = "auto";
+            predictBtn.style.opacity = "1";
+        }
+    }
+    
+    // Staggered animation for inputs on load
+    document.addEventListener("DOMContentLoaded", () => {
+        const inputs = document.querySelectorAll('.input-group');
+        inputs.forEach((input, index) => {
+            input.style.opacity = "0";
+            input.style.transform = "translateY(20px)";
+            
+            setTimeout(() => {
+                input.style.transition = "all 0.5s ease forwards";
+                input.style.opacity = "1";
+                input.style.transform = "translateY(0)";
+            }, 300 + (index * 80));
+        });
+    });
+    </script>
+</body>
+</html>
